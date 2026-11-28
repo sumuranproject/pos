@@ -3,12 +3,13 @@ import { goRoute, goTab, hasPerm, useApp } from "../lib/store";
 import { Icon, ListRow, Page, PageHead, Section, useC } from "../ui/kit";
 import { CategoriesPage, InventoryPage, ProductsPage } from "./Catalog";
 import { OutletsPage, ShiftHistoryPage, WorkersPage } from "./Business";
+import { AppUpdatePage } from "./Update";
 import { AboutPage, AuditLogPage, ExpensesPage, NotifSettingsPage, PrinterPage, QrisPage, ReceiptPage, SecurityPage, SyncSettingsPage, ThemePage } from "./Settings";
 
 const ROUTES = {
   products: ProductsPage, categories: CategoriesPage, inventory: InventoryPage, outlets: OutletsPage, workers: WorkersPage, "shift-history": ShiftHistoryPage,
   qris: QrisPage, printer: PrinterPage, receipt: ReceiptPage, "notif-settings": NotifSettingsPage, "sync-settings": SyncSettingsPage,
-  "security-settings": SecurityPage, "audit-log": AuditLogPage, "theme-settings": ThemePage, about: AboutPage,
+  "security-settings": SecurityPage, "audit-log": AuditLogPage, "theme-settings": ThemePage, about: AboutPage, "app-update": AppUpdatePage,
   "cashier-printer": PrinterPage, "cashier-sync": SyncSettingsPage, "cashier-theme": ThemePage, "cashier-expenses": ExpensesPage,
 };
 
@@ -30,7 +31,7 @@ export default function ManagePage() {
       { title: "Aktivitas", items: [hasPerm("shift") && { label: "Shift", sub: "Status & riwayat shift", onPress: () => goTab("shift") }, hasPerm("transactions") && { label: "Transaksi", sub: "Riwayat transaksi saya", onPress: () => goTab("transactions") }].filter(Boolean) },
       { title: "Keuangan", items: [hasPerm("expense") && { label: "Pengeluaran", sub: "Catat pengeluaran harian", route: "cashier-expenses" }].filter(Boolean) },
       { title: "Perangkat", items: [hasPerm("printer") && { label: "Printer", sub: p.deviceId ? p.device : "Printer Bluetooth struk", route: "cashier-printer" }, hasPerm("sync") && { label: "Sinkronisasi", sub: "Status & queue", route: "cashier-sync" }].filter(Boolean) },
-      { title: "Akun", items: [hasPerm("theme") && { label: "Tema", sub: app.theme === "dark" ? "Mode gelap" : "Mode terang", route: "cashier-theme" }].filter(Boolean) },
+      { title: "Akun", items: [hasPerm("theme") && { label: "Tema", sub: app.theme === "dark" ? "Mode gelap" : "Mode terang", route: "cashier-theme" }, { label: "Pembaruan aplikasi", sub: "Cek & pasang versi terbaru", badge: app.updateInfo && app.updateInfo.hasUpdate ? "Baru" : undefined, tone: "warn", route: "app-update" }].filter(Boolean) },
     ].filter((g) => g.items.length);
     return <Page><PageHead title="Kelola" sub="Menu kasir" />{groups.length ? <Groups groups={groups} /> : null}</Page>;
   }
@@ -53,6 +54,7 @@ export default function ManagePage() {
       { label: "Keamanan", sub: "Aturan void & refund", route: "security-settings" },
       { label: "Audit Log", sub: "Riwayat aktivitas", route: "audit-log" },
       { label: "Tema", sub: app.theme === "dark" ? "Mode gelap" : "Mode terang", route: "theme-settings" },
+      { label: "Pembaruan aplikasi", sub: "Cek & pasang versi terbaru", badge: app.updateInfo && app.updateInfo.hasUpdate ? "Baru" : undefined, tone: "warn", route: "app-update" },
       { label: "Tentang", sub: "Info aplikasi", route: "about" }] },
   ];
   return <Page><PageHead title="Kelola" sub="Menu owner" /><Groups groups={groups} /></Page>;

@@ -1,6 +1,7 @@
 # Codemagic CI/CD — SakuKasir (Expo / React Native), mesin Mac mini M2. Android dulu; iOS ditunda.
 # Siapkan di Codemagic:
 #   grup env "supabase"  : EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY
+#   (opsional) SUPABASE_SERVICE_ROLE_KEY (secure) di grup yang sama: untuk unggah APK otomatis agar aplikasi bisa update sendiri
 #   Android keystore     : Teams > Code signing identities > Android keystores, referensi "sakukasir_keystore"
 # Folder android/ dibuat ulang tiap build lewat `expo prebuild` (tidak di-commit).
 
@@ -47,6 +48,8 @@ workflows:
           node scripts/diagnose-autolinking.mjs || true
           cd android
           ./gradlew bundleRelease assembleRelease
+      - name: Publikasikan pembaruan (APK ke Supabase Storage)
+        script: BUILD_NUMBER=$BUILD_NUMBER node scripts/publish-update.mjs
     artifacts:
       - android/app/build/outputs/**/*.aab
       - android/app/build/outputs/**/*.apk

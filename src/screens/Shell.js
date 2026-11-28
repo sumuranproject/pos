@@ -10,6 +10,7 @@ import { Btn, Dot, Icon, IconBtn, ListRow, Muted, SummaryRow, T, Empty, useC, us
 import { Image } from 'react-native';
 import { goToManage, goToPrinterSettings } from '../lib/store';
 import { confirmModal } from '../ui/overlays';
+import { silentUpdateCheck } from './Update';
 import POSPage from './POS';
 import { CheckoutPage, SuccessScreen } from './Checkout';
 import { TransactionsPage } from './Transactions';
@@ -114,7 +115,7 @@ const PAGE_TITLES = { checkout: 'Checkout', reports: 'Laporan', dashboard: 'Lapo
 const ROUTE_TITLES = {
   products: 'Produk', categories: 'Kategori', inventory: 'Stok', outlets: 'Outlet', workers: 'Kasir', 'shift-history': 'Riwayat Shift',
   qris: 'QRIS', printer: 'Printer', receipt: 'Struk', 'notif-settings': 'Notifikasi', 'sync-settings': 'Sinkronisasi',
-  'security-settings': 'Keamanan', 'audit-log': 'Audit Log', 'theme-settings': 'Tema', profile: 'Profil', about: 'Tentang',
+  'security-settings': 'Keamanan', 'audit-log': 'Audit Log', 'theme-settings': 'Tema', profile: 'Profil', about: 'Tentang', 'app-update': 'Pembaruan',
   'cashier-profile': 'Profil', 'cashier-printer': 'Printer', 'cashier-sync': 'Sinkronisasi', 'cashier-theme': 'Tema', 'cashier-expenses': 'Pengeluaran',
 };
 const NAV_ICON = { pos: 'grid-outline', checkout: 'cart-outline', reports: 'bar-chart-outline', dashboard: 'bar-chart-outline', manage: 'settings-outline' };
@@ -241,11 +242,19 @@ function MainRouter() {
   }
 }
 
+let updateChecked = false; // cek pembaruan otomatis hanya sekali per proses aplikasi
 export default function Shell() {
   const app = useApp();
   const c = useC();
   const wide = useWide();
   const insets = useSafeAreaInsets();
+  const loggedIn = Boolean(app.user);
+  React.useEffect(() => {
+    if (!loggedIn || updateChecked) return undefined;
+    updateChecked = true;
+    const id = setTimeout(silentUpdateCheck, 2500); // beri waktu aplikasi selesai memuat dulu
+    return () => clearTimeout(id);
+  }, [loggedIn]);
   if (!app.user) return null;
   const tab = currentTab();
   const showHeader = tab === 'pos' && !app.manageRoute && !app.success;
