@@ -2,7 +2,7 @@
 // Semua lapisan dirender di SATU <Modal> native (tumpukan View) supaya tidak ada dua Modal yang saling berebut di iOS.
 import React, { useRef, useState } from 'react';
 import {
-  Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions,
+  Image, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,7 +13,7 @@ import {
 import { verifyOwnerPin } from '../lib/auth';
 import { transactionReceiptText } from '../lib/receipt';
 import { printTransactionReal } from '../lib/printer';
-import { Btn, Icon, KbScrollView, R, Row2, T, Muted, useC, Banner, ReceiptText } from './kit';
+import { Btn, Icon, KbAvoid, KbScrollView, R, Row2, T, Muted, useC, Banner, ReceiptText } from './kit';
 
 // ---------- toast ----------
 export function Toasts() {
@@ -42,7 +42,7 @@ export function OverlayHost() {
   const scrollRef = useRef(null);
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={() => { tryCloseSomething(); }}>
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: sheet ? c.scrim : 'transparent' }} behavior="padding">
+      <KbAvoid style={{ backgroundColor: sheet ? c.scrim : 'transparent' }}>
         <View style={{ flex: 1 }}>
         {sheet && (
           <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', alignItems: 'center' }]}>
@@ -67,7 +67,7 @@ export function OverlayHost() {
         )}
         <Toasts />
         </View>
-      </KeyboardAvoidingView>
+      </KbAvoid>
     </Modal>
   );
 }

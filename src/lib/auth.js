@@ -111,8 +111,17 @@ export async function saveOwnerPin(pin) {
 export async function saveWorker(action, w) {
   const { data, error } = await supabase.functions.invoke('manage-worker', { body: { action, ...w } });
   if (error) {
+    // supabase-js hanya memberi pesan generik; baca isi respons asli agar penyebabnya terlihat.
     let msg = error.message;
-    try { const j = await error.context?.json?.(); if (j?.error) msg = j.error; } catch { /* abaikan */ }
+    try {
+      const ctx = error.context;
+      if (ctx && typeof ctx.text === 'function') {
+        const raw = await ctx.text();
+        let detail = raw;
+        try { const j = JSON.parse(raw); detail = j.error || j.message || j.msg || raw; } catch { /* bukan JSON */ }
+        msg = (detail || msg) + (ctx.status ? ' (' + ctx.status + ')' : '');
+      }
+    } catch { /* abaikan */ }
     throw err(msg);
   }
   if (data?.error) throw err(data.error);

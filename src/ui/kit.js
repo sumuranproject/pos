@@ -1,7 +1,7 @@
 // UI kit SakuKasir untuk React Native: palet tema (sama dengan token CSS versi web) + komponen dasar.
 import React from 'react';
 import {
-  ActivityIndicator, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch as RNSwitch, Text, TextInput, View, useWindowDimensions,
+  ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Switch as RNSwitch, Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { state, useApp, backToManage, openSheet, closeSheet } from '../lib/store';
@@ -232,6 +232,30 @@ export function SwitchRow({ title, sub, on, onChange }) {
 }
 
 // ---------- layout ----------
+/**
+ * Pengganti KeyboardAvoidingView: memberi ruang kosong di bawah HANYA saat keyboard benar-benar tampil,
+ * dan selalu kembali 0 ketika keyboard tertutup (KeyboardAvoidingView bisa "macet" di Android edge-to-edge
+ * sehingga halaman/sheet melayang di atas dasar layar).
+ */
+export function KbAvoid({ style, children }) {
+  const ref = React.useRef(null);
+  const ev = React.useRef(null);
+  const [pad, setPad] = React.useState(0);
+  const update = React.useCallback(() => {
+    const e = ev.current;
+    if (!e || !Keyboard.isVisible()) { setPad(0); return; }
+    if (ref.current && ref.current.measureInWindow) {
+      ref.current.measureInWindow((x, y, w, h) => setPad(Math.max(0, Math.round(y + h - e.endCoordinates.screenY))));
+    }
+  }, []);
+  React.useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', (e) => { ev.current = e; update(); });
+    const b = Keyboard.addListener('keyboardDidHide', () => { ev.current = null; setPad(0); });
+    return () => { a.remove(); b.remove(); };
+  }, [update]);
+  return <View ref={ref} collapsable={false} onLayout={update} style={[{ flex: 1 }, style, { paddingBottom: pad }]}>{children}</View>;
+}
+
 /** ScrollView yang otomatis menggulir kolom yang sedang fokus agar tidak tertutup keyboard. */
 export const KbScrollView = React.forwardRef(function KbScrollView({ onScroll, ...p }, fwd) {
   const ref = React.useRef(null);
@@ -263,9 +287,9 @@ export function Page({ children, scroll = true, pad = 16, bottom = 24, style }) 
   return (
     <View style={{ flex: 1 }}>
       {head}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <KbAvoid>
         <KbScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={[inner, style]}>{rest}</KbScrollView>
-      </KeyboardAvoidingView>
+      </KbAvoid>
     </View>
   );
 }
